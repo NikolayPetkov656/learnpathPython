@@ -24,16 +24,9 @@
                     <form method="post">
                         {% csrf_token %}
 
-                        {% if form.errors %}
-                            <div class="alert alert-danger" role="alert">
-                                <p>Please correct these errors:</p>
-                                {{ form.errors }}
-                            </div>
-                        {% endif %}
+                        {% include "partials/form_fields.html" %}
 
-                        {{ form.as_p }}
-
-                        <div class="d-flex gap-2 mt-3">
+                        <div class="d-flex gap-2">
                             <button
                                 class="btn btn-primary"
                                 type="submit"

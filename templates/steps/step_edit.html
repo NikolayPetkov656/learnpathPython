@@ -20,14 +20,15 @@
                         Update the instructions or mark this step as completed.
                     </p>
 
-                      <div class="alert alert-info">
+                    <div class="alert alert-info">
                         Need another learning link?
                         <a href="{% url 'resources:list' %}">
-                           Open the resource library
-                         </a>.
+                            Open the resource library
+                        </a>.
                         Save any changes on this page before leaving.
                     </div>
 
+                    <form method="post">
                         {% csrf_token %}
 
                         {% include "partials/form_fields.html" %}

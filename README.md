@@ -130,7 +130,7 @@ Stores learning material with:
 No environment variables, credentials, API keys, or database passwords are required for local use.
 
 ```powershell
-git clone [https://github.com/NikolayPetkov656/learnpathPython.git](https://github.com/NikolayPetkov656/learnpathPython.git)
+git clone https://github.com/NikolayPetkov656/learnpathPython.git
 cd learnpathPython
 py -3.14 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
