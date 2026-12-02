@@ -1,21 +1,42 @@
-{% if user.is_authenticated %}
-    <span class="text-white-50">Hi, {{ user.get_username }}</span>
-
-    <form method="post" action="{% url 'accounts:logout' %}" class="m-0">
-        {% csrf_token %}
-        <button
-            class="btn btn-link text-white text-decoration-none p-0"
-            type="submit"
+<div class="d-flex flex-wrap align-items-center gap-3">
+    {% if user.is_authenticated %}
+        <a
+            class="text-white text-decoration-none fw-semibold"
+            href="{% url 'accounts:profile-detail' user.username %}"
         >
-            Log out
-        </button>
-    </form>
-{% else %}
-    <a class="text-white text-decoration-none" href="{% url 'accounts:login' %}">
-        Log in
-    </a>
+            Hi, {{ user.get_username }}
+        </a>
 
-    <a class="text-white text-decoration-none" href="{% url 'accounts:register' %}">
-        Register
-    </a>
-{% endif %}
+        <a
+            class="text-white text-decoration-none"
+            href="{% url 'accounts:profile-edit' %}"
+        >
+            Edit profile
+        </a>
+
+        <form method="post" action="{% url 'accounts:logout' %}" class="m-0">
+            {% csrf_token %}
+
+            <button
+                class="btn btn-link text-white text-decoration-none p-0"
+                type="submit"
+            >
+                Log out
+            </button>
+        </form>
+    {% else %}
+        <a
+            class="text-white text-decoration-none"
+            href="{% url 'accounts:login' %}"
+        >
+            Log in
+        </a>
+
+        <a
+            class="btn btn-light btn-sm"
+            href="{% url 'accounts:register' %}"
+        >
+            Register
+        </a>
+    {% endif %}
+</div>

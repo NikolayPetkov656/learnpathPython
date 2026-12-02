@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}Edit profile | LearnPath{% endblock %}
+
+{% block content %}
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <a
+                class="text-decoration-none"
+                href="{% url 'accounts:profile-detail' user.username %}"
+            >
+                &larr; Back to my profile
+            </a>
+
+            <div class="card border-0 shadow-sm mt-3">
+                <div class="card-body p-4">
+                    <h1 class="h3">Edit your profile</h1>
+
+                    <p class="text-secondary">
+                        Update how other learners see you.
+                    </p>
+
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+
+                        {% include "partials/form_fields.html" %}
+
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-primary" type="submit">
+                                Save profile
+                            </button>
+
+                            <a
+                                class="btn btn-outline-secondary"
+                                href="{% url 'accounts:profile-detail' user.username %}"
+                            >
+                                Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

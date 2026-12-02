@@ -2,9 +2,19 @@
 
 LearnPath is a Django web application for organizing certain learning goals from users into roadmaps, managing learning steps, and collecting reusable educational resources.
 
-The application is a shared workspace without any way of registration, login, or user-specific data. All visitors work with the same roadmaps, steps, and resources.
+Visitors can register, log in and log out. Roadmaps, steps, and resources are still shared: all visitors work with the same data.
 
 ## Features
+
+### Accounts
+
+- Register with a username, email address and password. You are logged in right away.
+- Log in and log out. After logging in you return to the page you were trying to open.
+- Visitors see Log in and Register links; logged-in users see their name and a Log out button.
+- Success messages are shown after registering and logging in.
+- Every user has a profile with a profile picture, learning goal and short bio.
+- Public profile pages at `/accounts/users/<username>/`; only you can edit your own profile.
+- Edit your first and last name and profile details. The username is shown but cannot be changed.
 
 ### Roadmaps
 
@@ -45,7 +55,9 @@ The application is a shared workspace without any way of registration, login, or
 
 - Python 3.14
 - Django 6.1.2
-- SQLite
+- PostgreSQL (with a SQLite fallback for quick local runs)
+- psycopg 3 and python-dotenv
+- Pillow (profile picture uploads)
 - Django Template Language
 - Bootstrap 5.3.3
 - Git and GitHub
@@ -57,6 +69,9 @@ The exact Python package versions are listed in `requirements.txt`.
 ```text
 learnpathPython/
 ├── config/                  # Project settings and root URL configuration
+├── accounts/                # Custom user, profile, auth and profile views
+│   ├── migrations/
+│   └── tests/
 ├── roadmaps/                # Roadmap model, forms, views, and dashboard
 │   ├── migrations/
 │   └── templatetags/        # Custom completion-label filter
@@ -79,6 +94,14 @@ learnpathPython/
 ```
 
 ## Database design
+
+### User
+
+`User` extends Django's `AbstractUser` (`AUTH_USER_MODEL = "accounts.User"`) and makes the email address required and unique. Emails are stored trimmed and in lowercase, so two addresses that differ only in letter case count as the same address.
+
+### Profile
+
+`Profile` is linked one-to-one to `User` and is created automatically when a user is created (a data migration also adds profiles for users that existed before). It stores the avatar, a short bio and the current learning goal. Deleting a user deletes their profile.
 
 ### Roadmap
 
@@ -127,43 +150,93 @@ Stores learning material with:
 
 ## Installation and startup
 
-No environment variables, credentials, API keys, or database passwords are required for local use.
+Requirements: Python 3.14 and PostgreSQL.
+
+### 1. Clone and install
 
 ```powershell
 git clone https://github.com/NikolayPetkov656/learnpathPython.git
 cd learnpathPython
 py -3.14 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+### 2. Create the PostgreSQL database
+
+```sql
+CREATE USER learnpath WITH PASSWORD 'change-me';
+CREATE DATABASE learnpath OWNER learnpath;
+ALTER USER learnpath CREATEDB;
+```
+
+`CREATEDB` lets Django create its temporary test database.
+
+### 3. Configure the environment
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Open `.env` and set a private `SECRET_KEY` and the database password. A new key can be generated with:
+
+```powershell
+.\.venv\Scripts\python.exe -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
+```
+
+### 4. Migrate and run
+
+```powershell
 .\.venv\Scripts\python.exe manage.py migrate
 .\.venv\Scripts\python.exe manage.py runserver
 ```
 
-Open loopback, `http://127.0.0.1:8000/` in a browser.
+Open `http://127.0.0.1:8000/` in a browser.
+
+To use the admin site at `http://127.0.0.1:8000/admin/`, create an administrator first:
+
+```powershell
+.\.venv\Scripts\python.exe manage.py createsuperuser
+```
+
+### Running without PostgreSQL
+
+Leave `DB_NAME` empty in `.env` and Django uses a local `db.sqlite3` file instead. This is only meant for quick local runs.
+
+If you already have a `db.sqlite3` file from before the custom user model was added, delete or rename it. Django cannot switch an existing database to a different user model, and `migrate` stops with `InconsistentMigrationHistory`.
+
+## Environment variables
+
+All values are read from `.env` (copied from `.env.example`) or from the real environment.
+
+| Variable | Required | Default | Purpose |
+| --- | --- | --- | --- |
+| `SECRET_KEY` | Yes | none | Django secret key. The project refuses to start without it. |
+| `DEBUG` | No | `False` | Set `True` for local development. |
+| `ALLOWED_HOSTS` | No | `127.0.0.1,localhost` | Comma-separated host names. |
+| `CSRF_TRUSTED_ORIGINS` | No | empty | Comma-separated origins, such as `https://example.com`. |
+| `DB_NAME` | No | empty | PostgreSQL database name. Empty means SQLite. |
+| `DB_USER` | With `DB_NAME` | empty | PostgreSQL user. |
+| `DB_PASSWORD` | With `DB_NAME` | empty | PostgreSQL password. |
+| `DB_HOST` | No | `127.0.0.1` | PostgreSQL host. |
+| `DB_PORT` | No | `5432` | PostgreSQL port. |
 
 ## Configuration
 
-- Database: SQLite, stored locally as `db.sqlite3`.
-- Environment variables: none are required..
-- Credentials: none are required.
+- Database: PostgreSQL, or SQLite when `DB_NAME` is empty.
+- Uploaded profile pictures are stored in the `media/` folder (ignored by Git) and served by Django while `DEBUG=True`.
 - External API keys: none are required.
-- Authentication: no registration, login, or logout functionality is implemented.
+- Authentication: registration, login and logout use Django's session authentication. Logging out requires a POST request.
 - Admin access: not required for creating or managing application objects.
-
-Django's built-in authentication-related components remain in the generated project configuration, but the application's workflow does not use user accounts.
 
 ### Styling dependency
 
 Bootstrap CSS is loaded from a public CDN. Internet access is needed to load that stylesheet.
 
-The application does not require an external API or hosted database. Its pages and forms remain functional without the Bootstrap stylesheet, but the intended styling will not be available.
+The application does not require an external API. Its pages and forms remain functional without the Bootstrap stylesheet, but the intended styling will not be available.
 
-### Development security
+### Security of the configuration
 
-The committed settings use `DEBUG=True` and a development-only secret key to support local execution without configuration changes.
-
-This configuration is not suitable for public deployment. Before deployment, use a new private secret key, disable debugging, configure allowed hosts, and review Django's deployment checklist.
-
-Do not use the committed development key to protect a production application.
+The secret key and database credentials are never stored in the repository. They are read from `.env`, which is ignored by Git. Only `.env.example` with placeholder values is committed.
 
 ## Starting with an empty database
 
@@ -196,6 +269,10 @@ Examples of implemented validation include:
 - Roadmap and step descriptions must contain at least 10 characters.
 - Step positions must be whole numbers starting from 1.
 - Resource addresses must be valid HTTP or HTTPS URLs.
+- Usernames must be unique, and email addresses must be unique ignoring letter case.
+- The two password fields must match, and passwords must pass Django's password validators.
+- Profile pictures must be JPG, PNG or WebP images up to 2 MB.
+- A profile's username cannot be changed (disabled form field), even if the form is tampered with.
 - Difficulty and resource type must use the available choices.
 - Required fields cannot be omitted.
 - A saved step's parent roadmap cannot be changed through its edit form.
@@ -260,8 +337,7 @@ LearnPath is a shared local learning workspace, not a multi-user learning platfo
 
 It does not include:
 
-- User accounts or personal progress.
-- Login, logout, or registration.
+- Personal progress. Data is not owned by individual users yet.
 - Certificates.
 - Automatic resource scraping.
 - Prepopulated learning content.

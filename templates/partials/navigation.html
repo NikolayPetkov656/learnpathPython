@@ -1,5 +1,5 @@
 <nav class="navbar navbar-dark bg-primary">
-    <div class="container d-flex flex-wrap gap-3">
+    <div class="container d-flex flex-wrap align-items-center gap-3">
         <a class="navbar-brand fw-bold" href="{% url 'home' %}">
             LearnPath
         </a>
@@ -32,6 +32,10 @@
             >
                 Resource library
             </a>
+        </div>
+
+        <div class="ms-md-auto">
+            {% include "partials/auth_links.html" %}
         </div>
     </div>
 </nav>
