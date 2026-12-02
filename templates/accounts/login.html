@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}Log in | LearnPath{% endblock %}
+
+{% block content %}
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-5">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <h1 class="h3">Log in</h1>
+
+                    <p class="text-secondary">
+                        Welcome back. Pick up your roadmaps where you left off.
+                    </p>
+
+                    <form method="post">
+                        {% csrf_token %}
+
+                        {% if next %}
+                            <input type="hidden" name="next" value="{{ next }}">
+                        {% endif %}
+
+                        {% include "partials/form_fields.html" %}
+
+                        <button class="btn btn-primary w-100" type="submit">
+                            Log in
+                        </button>
+                    </form>
+
+                    <p class="text-secondary small text-center mt-3 mb-0">
+                        New to LearnPath?
+                        <a href="{% url 'accounts:register' %}">Create an account</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
