@@ -1,3 +1,4 @@
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.urls import reverse, reverse_lazy
 from django.views.generic import (
     CreateView,
@@ -28,14 +29,14 @@ class ResourceDetailView(DetailView):
         )
 
 
-class ResourceCreateView(CreateView):
+class ResourceCreateView(LoginRequiredMixin, CreateView):
     model = Resource
     form_class = ResourceForm
     template_name = "resources/resource_create.html"
     success_url = reverse_lazy("resources:list")
 
 
-class ResourceUpdateView(UpdateView):
+class ResourceUpdateView(LoginRequiredMixin, UpdateView):
     model = Resource
     form_class = ResourceForm
     template_name = "resources/resource_edit.html"
@@ -48,7 +49,7 @@ class ResourceUpdateView(UpdateView):
         )
 
 
-class ResourceDeleteView(DeleteView):
+class ResourceDeleteView(LoginRequiredMixin, DeleteView):
     model = Resource
     template_name = "resources/resource_confirm_delete.html"
     context_object_name = "resource"

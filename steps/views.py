@@ -1,3 +1,4 @@
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.shortcuts import get_object_or_404
 from django.urls import reverse
 from django.views.generic import (
@@ -13,7 +14,7 @@ from .forms import StepForm
 from .models import Step
 
 
-class StepCreateView(CreateView):
+class StepCreateView(LoginRequiredMixin, CreateView):
     model = Step
     form_class = StepForm
     template_name = "steps/step_create.html"
@@ -52,7 +53,7 @@ class StepDetailView(DetailView):
         ).prefetch_related("resources")
 
 
-class StepUpdateView(UpdateView):
+class StepUpdateView(LoginRequiredMixin, UpdateView):
     model = Step
     form_class = StepForm
     template_name = "steps/step_edit.html"
@@ -65,7 +66,7 @@ class StepUpdateView(UpdateView):
         )
 
 
-class StepDeleteView(DeleteView):
+class StepDeleteView(LoginRequiredMixin, DeleteView):
     model = Step
     template_name = "steps/step_confirm_delete.html"
     context_object_name = "step"

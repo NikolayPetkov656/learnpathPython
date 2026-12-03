@@ -30,6 +30,7 @@ urlpatterns = [
     path("roadmaps/", include("roadmaps.urls")),
     path("steps/", include("steps.urls")),
     path("resources/", include("resources.urls")),
+    path("reviews/", include("reviews.urls")),
     path("help/page-not-found/", not_found_preview, name="not-found-preview"),
 ]
 

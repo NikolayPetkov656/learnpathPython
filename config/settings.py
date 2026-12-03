@@ -62,6 +62,7 @@ INSTALLED_APPS = [
     'roadmaps.apps.RoadmapsConfig',
     'steps.apps.StepsConfig',
     'resources.apps.ResourcesConfig',
+    'reviews.apps.ReviewsConfig',
 ]
 
 MIDDLEWARE = [
