@@ -1,5 +1,7 @@
 from django import forms
 
+from roadmaps.models import Roadmap
+
 from .models import Step
 
 
@@ -85,7 +87,7 @@ class StepForm(forms.ModelForm):
             },
         }
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, user=None, **kwargs):
         super().__init__(*args, **kwargs)
 
         self.fields["roadmap"].empty_label = "Choose a roadmap"
@@ -94,4 +96,8 @@ class StepForm(forms.ModelForm):
             self.fields["roadmap"].disabled = True
             self.fields["roadmap"].help_text = (
                 "The parent roadmap cannot be changed when editing a step."
+            )
+        elif user is not None and not user.has_perm("roadmaps.change_roadmap"):
+            self.fields["roadmap"].queryset = Roadmap.objects.filter(
+                owner=user
             )

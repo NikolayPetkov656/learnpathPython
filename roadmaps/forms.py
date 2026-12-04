@@ -50,10 +50,8 @@ class RoadmapForm(forms.ModelForm):
                 "required": "Please choose a difficulty level.",
                 "invalid_choice": "Choose one of the available difficulty levels.",
             },
-
-
         }
 
-        def clean_title(self):
-            title = self.cleaned_data.get("title", "")
-            return " ".join(title.split())
+    def clean_title(self):
+        title = self.cleaned_data.get("title", "")
+        return " ".join(title.split())

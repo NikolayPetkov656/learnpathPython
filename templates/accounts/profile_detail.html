@@ -63,4 +63,31 @@
             </div>
         </div>
     {% endwith %}
+
+    <section class="mt-4" aria-labelledby="following-heading">
+        <h2 class="h4 mb-3" id="following-heading">Following</h2>
+
+        {% for roadmap in profile_user.followed_roadmaps.all %}
+            <article class="card border-0 shadow-sm mb-2">
+                <div class="card-body d-flex justify-content-between gap-3">
+                    <a
+                        class="text-decoration-none"
+                        href="{% url 'roadmaps:detail' roadmap.pk %}"
+                    >
+                        {{ roadmap.title }}
+                    </a>
+
+                    <span class="badge text-bg-primary align-self-start">
+                        {{ roadmap.get_difficulty_display }}
+                    </span>
+                </div>
+            </article>
+        {% empty %}
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-secondary">
+                    {{ profile_user.username }} is not following any roadmaps yet.
+                </div>
+            </div>
+        {% endfor %}
+    </section>
 {% endblock %}

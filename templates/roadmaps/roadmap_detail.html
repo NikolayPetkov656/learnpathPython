@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load learning_tags %}
 
 {% block title %}{{ roadmap.title }} | LearnPath{% endblock %}
 
@@ -22,19 +23,50 @@
                 </div>
 
                 <div class="d-flex align-items-start gap-2">
-                    <a
-                        class="btn btn-outline-primary"
-                        href="{% url 'roadmaps:edit' roadmap.pk %}"
-                    >
-                        Edit
-                    </a>
+                    {% if user.is_authenticated %}
+                        <form
+                            class="m-0"
+                            method="post"
+                            action="{% url 'roadmaps:follow' roadmap.pk %}"
+                        >
+                            {% csrf_token %}
 
-                    <a
-                        class="btn btn-outline-danger"
-                        href="{% url 'roadmaps:delete' roadmap.pk %}"
-                    >
-                        Delete
-                    </a>
+                            {% if is_following %}
+                                <button class="btn btn-secondary" type="submit">
+                                    Unfollow
+                                </button>
+                            {% else %}
+                                <button class="btn btn-success" type="submit">
+                                    Follow
+                                </button>
+                            {% endif %}
+                        </form>
+                    {% else %}
+                        <a
+                            class="btn btn-success"
+                            href="{% url 'accounts:login' %}?next={{ request.path }}"
+                        >
+                            Log in to follow
+                        </a>
+                    {% endif %}
+
+                    {% if roadmap|can_change:user %}
+                        <a
+                            class="btn btn-outline-primary"
+                            href="{% url 'roadmaps:edit' roadmap.pk %}"
+                        >
+                            Edit
+                        </a>
+                    {% endif %}
+
+                    {% if roadmap|can_delete:user %}
+                        <a
+                            class="btn btn-outline-danger"
+                            href="{% url 'roadmaps:delete' roadmap.pk %}"
+                        >
+                            Delete
+                        </a>
+                    {% endif %}
                 </div>
             </div>
 
@@ -44,6 +76,8 @@
 
             <p class="small text-secondary">
                 Created {{ roadmap.created_at|date:"d M Y" }}
+                &middot;
+                {{ follower_count }} follower{{ follower_count|pluralize }}
             </p>
 
             {% with progress=roadmap.progress_percentage %}
@@ -73,12 +107,14 @@
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
             <h2 class="h4 mb-0" id="steps-heading">Learning steps</h2>
 
-            <a
-                 class="btn btn-primary"
-                 href="{% url 'steps:create' %}?roadmap={{ roadmap.pk }}"
-            >
-               Add step
-             </a>
+            {% if roadmap|can_change:user %}
+                <a
+                    class="btn btn-primary"
+                    href="{% url 'steps:create' %}?roadmap={{ roadmap.pk }}"
+                >
+                    Add step
+                </a>
+            {% endif %}
          </div>
 
         {% for step in roadmap.steps.all %}
@@ -165,7 +201,7 @@
                             </span>
                         </h3>
 
-                        {% if review.author_id == user.pk %}
+                        {% if review|can_delete:user %}
                             <a
                                 class="btn btn-sm btn-outline-danger align-self-start"
                                 href="{% url 'reviews:delete' review.pk %}"

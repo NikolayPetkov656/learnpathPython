@@ -8,6 +8,7 @@ from django.views.generic import (
     UpdateView,
 )
 
+from accounts.mixins import OwnerOrPermissionRequiredMixin
 from roadmaps.models import Roadmap
 
 from .forms import StepForm
@@ -35,6 +36,12 @@ class StepCreateView(LoginRequiredMixin, CreateView):
 
         return initial
 
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs["user"] = self.request.user
+
+        return kwargs
+
     def get_success_url(self):
         return reverse(
             "roadmaps:detail",
@@ -53,11 +60,14 @@ class StepDetailView(DetailView):
         ).prefetch_related("resources")
 
 
-class StepUpdateView(LoginRequiredMixin, UpdateView):
+class StepUpdateView(OwnerOrPermissionRequiredMixin, UpdateView):
     model = Step
     form_class = StepForm
     template_name = "steps/step_edit.html"
     context_object_name = "step"
+
+    def get_queryset(self):
+        return super().get_queryset().select_related("roadmap")
 
     def get_success_url(self):
         return reverse(
@@ -66,10 +76,14 @@ class StepUpdateView(LoginRequiredMixin, UpdateView):
         )
 
 
-class StepDeleteView(LoginRequiredMixin, DeleteView):
+class StepDeleteView(OwnerOrPermissionRequiredMixin, DeleteView):
     model = Step
     template_name = "steps/step_confirm_delete.html"
     context_object_name = "step"
+    manage_action = "delete"
+
+    def get_queryset(self):
+        return super().get_queryset().select_related("roadmap")
 
     def get_success_url(self):
         return reverse(

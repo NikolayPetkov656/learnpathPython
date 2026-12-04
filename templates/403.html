@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}Access Denied | LearnPath{% endblock %}
+
+{% block content %}
+    <div class="card border-0 shadow-sm">
+        <div class="card-body text-center py-5">
+            <p class="display-3 text-primary">403</p>
+            <h1 class="h3">You do not have access to this page</h1>
+
+            <p class="text-secondary">
+                Only the owner of this content, or a moderator or content
+                editor, can do that.
+            </p>
+
+            <a class="btn btn-primary" href="{% url 'home' %}">
+                Return to dashboard
+            </a>
+
+            <a
+                class="btn btn-outline-primary"
+                href="{% url 'roadmaps:list' %}"
+            >
+                Browse roadmaps
+            </a>
+        </div>
+    </div>
+{% endblock %}

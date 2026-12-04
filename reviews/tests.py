@@ -114,7 +114,7 @@ class ReviewDeleteTests(ReviewTestCase):
 
         response = self.client.post(self.url)
 
-        self.assertEqual(response.status_code, 404)
+        self.assertEqual(response.status_code, 403)
         self.assertTrue(Review.objects.exists())
 
 
@@ -134,6 +134,8 @@ class RoadmapReviewsDisplayTests(ReviewTestCase):
 
 class WriteViewsRequireLoginTests(ReviewTestCase):
     def test_anonymous_visitors_are_sent_to_login_on_every_write_view(self):
+        self.roadmap.owner = self.author
+        self.roadmap.save()
         step = Step.objects.create(
             roadmap=self.roadmap,
             title="Learn views",
@@ -142,6 +144,7 @@ class WriteViewsRequireLoginTests(ReviewTestCase):
         resource = Resource.objects.create(
             title="Django docs",
             url="https://docs.djangoproject.com/",
+            owner=self.author,
         )
         urls = [
             reverse("roadmaps:create"),

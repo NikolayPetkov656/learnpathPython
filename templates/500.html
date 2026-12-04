@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block title %}Server Error | LearnPath{% endblock %}
+
+{% block content %}
+    <div class="card border-0 shadow-sm">
+        <div class="card-body text-center py-5">
+            <p class="display-3 text-primary">500</p>
+            <h1 class="h3">Something went wrong on our side</h1>
+
+            <p class="text-secondary">
+                The problem is not caused by anything you did. Please try
+                again in a moment.
+            </p>
+
+            <a class="btn btn-primary" href="{% url 'home' %}">
+                Return to dashboard
+            </a>
+        </div>
+    </div>
+{% endblock %}

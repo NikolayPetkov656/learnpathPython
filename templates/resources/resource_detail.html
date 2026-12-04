@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load learning_tags %}
 
 {% block title %}{{ resource.title }} | LearnPath{% endblock %}
 
@@ -22,19 +23,23 @@
                 </div>
 
                 <div class="d-flex align-items-start gap-2">
-                    <a
-                        class="btn btn-outline-primary"
-                        href="{% url 'resources:edit' resource.pk %}"
-                    >
-                        Edit
-                    </a>
+                    {% if resource|can_change:user %}
+                        <a
+                            class="btn btn-outline-primary"
+                            href="{% url 'resources:edit' resource.pk %}"
+                        >
+                            Edit
+                        </a>
+                    {% endif %}
 
-                    <a
-                        class="btn btn-outline-danger"
-                        href="{% url 'resources:delete' resource.pk %}"
-                    >
-                        Delete
-                    </a>
+                    {% if resource|can_delete:user %}
+                        <a
+                            class="btn btn-outline-danger"
+                            href="{% url 'resources:delete' resource.pk %}"
+                        >
+                            Delete
+                        </a>
+                    {% endif %}
                 </div>
             </div>
 

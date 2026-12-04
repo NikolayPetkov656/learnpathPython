@@ -4,6 +4,7 @@ from django.shortcuts import get_object_or_404
 from django.urls import reverse
 from django.views.generic import CreateView, DeleteView
 
+from accounts.mixins import OwnerOrPermissionRequiredMixin
 from roadmaps.models import Roadmap
 
 from .forms import ReviewForm
@@ -47,19 +48,17 @@ class ReviewCreateView(LoginRequiredMixin, SuccessMessageMixin, CreateView):
         return reverse("roadmaps:detail", kwargs={"pk": self.roadmap.pk})
 
 
-class ReviewDeleteView(LoginRequiredMixin, SuccessMessageMixin, DeleteView):
+class ReviewDeleteView(
+    OwnerOrPermissionRequiredMixin, SuccessMessageMixin, DeleteView
+):
     model = Review
     template_name = "reviews/review_confirm_delete.html"
     context_object_name = "review"
-    success_message = "Your review has been deleted."
+    manage_action = "delete"
+    success_message = "The review has been deleted."
 
     def get_queryset(self):
-        return (
-            super()
-            .get_queryset()
-            .filter(author=self.request.user)
-            .select_related("roadmap")
-        )
+        return super().get_queryset().select_related("roadmap")
 
     def get_success_url(self):
         return reverse(

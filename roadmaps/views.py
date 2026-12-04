@@ -1,3 +1,5 @@
+from accounts.mixins import OwnerOrPermissionRequiredMixin, SetOwnerMixin
+from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.urls import reverse, reverse_lazy
 from django.views.generic import (
@@ -12,12 +14,12 @@ from .forms import RoadmapForm
 from .models import Roadmap
 
 from django.db.models import Q
-from django.views.generic import TemplateView
+from django.views.generic import TemplateView, View
 
 from resources.models import Resource
 from steps.models import Step
 
-from django.shortcuts import render
+from django.shortcuts import get_object_or_404, redirect, render
 
 
 class RoadmapListView(ListView):
@@ -86,18 +88,23 @@ class RoadmapDetailView(DetailView):
         context["has_reviewed"] = user.is_authenticated and any(
             review.author_id == user.pk for review in reviews
         )
+        context["follower_count"] = self.object.followers.count()
+        context["is_following"] = (
+            user.is_authenticated
+            and self.object.followers.filter(pk=user.pk).exists()
+        )
 
         return context
 
 
-class RoadmapCreateView(LoginRequiredMixin, CreateView):
+class RoadmapCreateView(LoginRequiredMixin, SetOwnerMixin, CreateView):
     model = Roadmap
     form_class = RoadmapForm
     template_name = "roadmaps/roadmap_create.html"
     success_url = reverse_lazy("roadmaps:list")
 
 
-class RoadmapUpdateView(LoginRequiredMixin, UpdateView):
+class RoadmapUpdateView(OwnerOrPermissionRequiredMixin, UpdateView):
     model = Roadmap
     form_class = RoadmapForm
     template_name = "roadmaps/roadmap_edit.html"
@@ -110,11 +117,32 @@ class RoadmapUpdateView(LoginRequiredMixin, UpdateView):
         )
 
 
-class RoadmapDeleteView(LoginRequiredMixin, DeleteView):
+class RoadmapDeleteView(OwnerOrPermissionRequiredMixin, DeleteView):
     model = Roadmap
+    manage_action = "delete"
     template_name = "roadmaps/roadmap_confirm_delete.html"
     context_object_name = "roadmap"
     success_url = reverse_lazy("roadmaps:list")
+
+
+class RoadmapFollowView(LoginRequiredMixin, View):
+    def post(self, request, pk):
+        roadmap = get_object_or_404(Roadmap, pk=pk)
+
+        if roadmap.followers.filter(pk=request.user.pk).exists():
+            roadmap.followers.remove(request.user)
+            messages.success(
+                request,
+                f"You stopped following {roadmap.title}.",
+            )
+        else:
+            roadmap.followers.add(request.user)
+            messages.success(
+                request,
+                f"You are now following {roadmap.title}.",
+            )
+
+        return redirect("roadmaps:detail", pk=roadmap.pk)
 
 
 class DashboardView(TemplateView):

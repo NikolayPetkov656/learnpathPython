@@ -43,3 +43,6 @@ class Review(models.Model):
 
     def __str__(self):
         return f"{self.author} on {self.roadmap}: {self.rating}/5"
+
+    def is_owned_by(self, user):
+        return user.is_authenticated and self.author_id == user.pk

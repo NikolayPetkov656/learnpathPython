@@ -55,3 +55,6 @@ class Step(models.Model):
 
     def __str__(self):
         return self.title
+
+    def is_owned_by(self, user):
+        return self.roadmap.is_owned_by(user)

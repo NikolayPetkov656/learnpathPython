@@ -1,8 +1,10 @@
 from django.core.validators import MinLengthValidator
 from django.db import models
 
+from accounts.models import OwnedModel
 
-class Resource(models.Model):
+
+class Resource(OwnedModel):
     class ResourceType(models.TextChoices):
         ARTICLE = "article", "Article"
         VIDEO = "video", "Video"

@@ -1,8 +1,11 @@
+from django.conf import settings
 from django.core.validators import MinLengthValidator
 from django.db import models
 
+from accounts.models import OwnedModel
 
-class Roadmap(models.Model):
+
+class Roadmap(OwnedModel):
     class Difficulty(models.TextChoices):
         BEGINNER = "beginner", "Beginner"
         INTERMEDIATE = "intermediate", "Intermediate"
@@ -32,6 +35,11 @@ class Roadmap(models.Model):
         default=Difficulty.BEGINNER,
     )
     created_at = models.DateTimeField(auto_now_add=True)
+    followers = models.ManyToManyField(
+        settings.AUTH_USER_MODEL,
+        related_name="followed_roadmaps",
+        blank=True,
+    )
 
     class Meta:
         ordering = ["title", "pk"]
