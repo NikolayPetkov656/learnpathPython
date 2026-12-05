@@ -31,6 +31,7 @@ urlpatterns = [
     path("steps/", include("steps.urls")),
     path("resources/", include("resources.urls")),
     path("reviews/", include("reviews.urls")),
+    path("api/", include("roadmaps.api_urls")),
     path("help/page-not-found/", not_found_preview, name="not-found-preview"),
 ]
 

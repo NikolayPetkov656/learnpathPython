@@ -1,0 +1,12 @@
+[Unit]
+Description=LearnPath Celery beat
+After=network.target redis-server.service
+
+[Service]
+User=ubuntu
+WorkingDirectory=/home/ubuntu/learnpathPython
+ExecStart=/home/ubuntu/learnpathPython/.venv/bin/celery -A config beat -l info
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,12 @@
+[Unit]
+Description=LearnPath Celery worker
+After=network.target redis-server.service postgresql.service
+
+[Service]
+User=ubuntu
+WorkingDirectory=/home/ubuntu/learnpathPython
+ExecStart=/home/ubuntu/learnpathPython/.venv/bin/celery -A config worker -l info --concurrency=2
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

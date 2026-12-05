@@ -1,3 +1,5 @@
+import logging
+
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.mixins import LoginRequiredMixin
@@ -5,10 +7,14 @@ from django.contrib.auth.views import LoginView
 from django.contrib.messages.views import SuccessMessageMixin
 from django.urls import reverse, reverse_lazy
 from django.views.generic import CreateView, DetailView, UpdateView
+from kombu.exceptions import OperationalError
 
 from .forms import LoginForm, ProfileForm, RegisterForm
 from .mixins import RedirectAuthenticatedMixin
 from .models import Profile, User
+from .tasks import send_welcome_email
+
+logger = logging.getLogger(__name__)
 
 
 class RegisterView(RedirectAuthenticatedMixin, CreateView):
@@ -21,6 +27,12 @@ class RegisterView(RedirectAuthenticatedMixin, CreateView):
         response = super().form_valid(form)
 
         login(self.request, self.object)
+
+        try:
+            send_welcome_email.delay(self.object.pk)
+        except OperationalError:
+            logger.exception("Could not queue the welcome email.")
+
         messages.success(
             self.request,
             f"Welcome to LearnPath, {self.object.username}! "

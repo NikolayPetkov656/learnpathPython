@@ -22,3 +22,6 @@ staticfiles/
 
 # Uploaded media files
 media/
+
+# Celery beat schedule
+celerybeat-schedule*
