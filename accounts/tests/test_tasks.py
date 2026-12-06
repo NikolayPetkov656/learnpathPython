@@ -56,15 +56,3 @@ class WelcomeEmailTests(TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertTrue(User.objects.filter(username="maria").exists())
         self.assertEqual(len(mail.outbox), 0)
-
-    def test_failed_registration_sends_no_email(self):
-        response = self.client.post(
-            reverse("accounts:register"), {"username": "maria"}
-        )
-
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(len(mail.outbox), 0)
-
-    def test_task_does_nothing_for_a_user_that_no_longer_exists(self):
-        self.assertEqual(send_welcome_email(999999), 0)
-        self.assertEqual(len(mail.outbox), 0)

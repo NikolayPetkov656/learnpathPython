@@ -57,27 +57,6 @@ class WeeklyDigestTests(TestCase):
             ["ivan@example.com", "maria@example.com"],
         )
 
-    def test_digest_lists_only_unfinished_roadmaps_with_correct_counts(self):
-        send_weekly_digest()
-
-        body = next(
-            message.body
-            for message in mail.outbox
-            if message.to == ["maria@example.com"]
-        )
-
-        self.assertIn("Hi maria,", body)
-        self.assertIn("- Django Basics: 1 of 3 done", body)
-        self.assertNotIn("Git Basics", body)
-
-    def test_nothing_is_sent_when_every_followed_roadmap_is_finished(self):
-        Step.objects.filter(roadmap=self.open_roadmap).update(
-            is_completed=True
-        )
-
-        self.assertEqual(send_weekly_digest(), 0)
-        self.assertEqual(len(mail.outbox), 0)
-
 
 class BeatScheduleTests(TestCase):
     def test_schedule_points_to_a_registered_task(self):

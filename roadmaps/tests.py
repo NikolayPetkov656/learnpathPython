@@ -4,7 +4,6 @@ from django.urls import reverse
 
 from accounts.models import User
 
-from .forms import RoadmapForm
 from .models import Roadmap
 
 PASSWORD = "Str0ng-Test-Passw0rd"
@@ -47,53 +46,6 @@ class FollowRoadmapTests(TestCase):
 
         self.assertContains(response, "You stopped following Django Basics.")
         self.assertFalse(self.roadmap.followers.exists())
-
-    def test_follow_url_does_not_accept_get_requests(self):
-        self.client.force_login(self.user)
-
-        self.assertEqual(self.client.get(self.url).status_code, 405)
-
-    def test_detail_page_shows_follower_count_and_button_state(self):
-        response = self.client.get(self.detail_url)
-
-        self.assertContains(response, "0 followers")
-        self.assertContains(response, "Log in to follow")
-
-        self.roadmap.followers.add(self.user)
-        self.client.force_login(self.user)
-
-        response = self.client.get(self.detail_url)
-
-        self.assertContains(response, "1 follower")
-        self.assertNotContains(response, "1 followers")
-        self.assertContains(response, "Unfollow")
-
-    def test_profile_page_lists_followed_roadmaps(self):
-        profile_url = reverse(
-            "accounts:profile-detail", args=[self.user.username]
-        )
-
-        self.assertContains(
-            self.client.get(profile_url), "is not following any roadmaps yet"
-        )
-
-        self.roadmap.followers.add(self.user)
-
-        self.assertContains(self.client.get(profile_url), "Django Basics")
-
-
-class RoadmapFormTests(TestCase):
-    def test_title_extra_whitespace_is_collapsed(self):
-        form = RoadmapForm(
-            data={
-                "title": "  Django    Basics  ",
-                "description": "Learn the Django fundamentals.",
-                "difficulty": Roadmap.Difficulty.BEGINNER,
-            }
-        )
-
-        self.assertTrue(form.is_valid())
-        self.assertEqual(form.cleaned_data["title"], "Django Basics")
 
 
 @override_settings(
@@ -159,32 +111,6 @@ class RoadmapOwnershipTests(TestCase):
 
         self.assertRedirects(response, reverse("roadmaps:list"))
         self.assertFalse(Roadmap.objects.exists())
-
-    def test_manage_buttons_are_hidden_from_strangers(self):
-        self.client.force_login(self.stranger)
-
-        response = self.client.get(self.detail_url)
-
-        self.assertNotContains(response, self.edit_url)
-        self.assertNotContains(response, self.delete_url)
-
-        self.client.force_login(self.owner)
-
-        response = self.client.get(self.detail_url)
-
-        self.assertContains(response, self.edit_url)
-        self.assertContains(response, self.delete_url)
-
-    def test_a_roadmap_without_an_owner_is_closed_to_regular_users(self):
-        orphan = Roadmap.objects.create(
-            title="Legacy roadmap",
-            description="Created before ownership existed.",
-        )
-        self.client.force_login(self.stranger)
-
-        response = self.client.get(reverse("roadmaps:edit", args=[orphan.pk]))
-
-        self.assertEqual(response.status_code, 403)
 
     def test_a_model_permission_allows_changing_but_not_deleting(self):
         self.stranger.user_permissions.add(

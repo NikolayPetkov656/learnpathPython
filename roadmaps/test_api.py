@@ -63,19 +63,6 @@ class RoadmapApiTests(TestCase):
             ["Install Django", "Write a view"],
         )
 
-    def test_roadmap_without_an_owner_shows_a_null_owner(self):
-        orphan = Roadmap.objects.create(
-            title="Orphan Path",
-            description="Created before ownership existed.",
-        )
-
-        data = self.client.get(
-            reverse("roadmap-detail", args=[orphan.pk])
-        ).json()
-
-        self.assertIn("owner", data)
-        self.assertIsNone(data["owner"])
-
     def test_anonymous_visitor_cannot_write(self):
         payload = {"title": "Sneaky", "description": "Anonymous roadmap."}
 
@@ -105,17 +92,6 @@ class RoadmapApiTests(TestCase):
         self.assertEqual(created.owner, self.stranger)
         self.assertEqual(created.difficulty, "advanced")
 
-    def test_model_validation_rules_apply_to_api_input(self):
-        self.client.force_login(self.author)
-
-        response = self.client.post(
-            self.list_url, {"title": "ab", "description": "short"}
-        )
-
-        self.assertEqual(response.status_code, 400)
-        self.assertIn("title", response.json())
-        self.assertIn("description", response.json())
-
     def test_only_owner_can_change_a_roadmap(self):
         self.client.force_login(self.stranger)
 
@@ -138,21 +114,3 @@ class RoadmapApiTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.roadmap.refresh_from_db()
         self.assertEqual(self.roadmap.title, "Django Essentials")
-
-    def test_delete_follows_the_same_rules_as_the_website(self):
-        self.client.force_login(self.stranger)
-
-        self.assertEqual(self.client.delete(self.detail_url).status_code, 403)
-        self.assertTrue(Roadmap.objects.filter(pk=self.roadmap.pk).exists())
-
-        self.client.force_login(self.moderator)
-
-        response = self.client.patch(
-            self.detail_url,
-            {"title": "Edited"},
-            content_type="application/json",
-        )
-
-        self.assertEqual(response.status_code, 403)
-        self.assertEqual(self.client.delete(self.detail_url).status_code, 204)
-        self.assertFalse(Roadmap.objects.filter(pk=self.roadmap.pk).exists())

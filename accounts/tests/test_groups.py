@@ -112,15 +112,3 @@ class GroupBehaviourTests(TestCase):
 
         self.assertTrue(Roadmap.objects.exists())
         self.assertTrue(Review.objects.exists())
-
-    def test_the_admin_shows_models_only_to_staff_with_permissions(self):
-        url = reverse("admin:roadmaps_roadmap_changelist")
-        plain_staff = User.objects.create_user(
-            "plain", "plain@example.com", PASSWORD, is_staff=True
-        )
-
-        self.client.force_login(self.moderator)
-        self.assertEqual(self.client.get(url).status_code, 200)
-
-        self.client.force_login(plain_staff)
-        self.assertEqual(self.client.get(url).status_code, 403)

@@ -1,5 +1,7 @@
 from django import forms
 
+from accounts.forms import BootstrapFormMixin
+
 from .models import Roadmap
 
 
@@ -55,3 +57,34 @@ class RoadmapForm(forms.ModelForm):
     def clean_title(self):
         title = self.cleaned_data.get("title", "")
         return " ".join(title.split())
+
+
+class RoadmapSearchForm(BootstrapFormMixin, forms.Form):
+    SORT_CHOICES = [
+        ("title", "Title"),
+        ("newest", "Newest"),
+        ("oldest", "Oldest"),
+    ]
+
+    placeholders = {"q": "Search titles and descriptions"}
+
+    q = forms.CharField(
+        label="Search roadmaps",
+        max_length=100,
+        required=False,
+        widget=forms.TextInput(attrs={"type": "search"}),
+    )
+    difficulty = forms.ChoiceField(
+        label="Difficulty",
+        required=False,
+        choices=[("", "All levels"), *Roadmap.Difficulty.choices],
+    )
+    sort = forms.ChoiceField(
+        label="Sort by",
+        required=False,
+        choices=SORT_CHOICES,
+        initial="title",
+    )
+
+    def clean_q(self):
+        return " ".join(self.cleaned_data["q"].split())

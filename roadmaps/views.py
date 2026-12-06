@@ -10,7 +10,7 @@ from django.views.generic import (
     UpdateView,
 )
 
-from .forms import RoadmapForm
+from .forms import RoadmapForm, RoadmapSearchForm
 from .models import Roadmap
 
 from django.db.models import Q
@@ -28,11 +28,19 @@ class RoadmapListView(ListView):
     context_object_name = "roadmaps"
 
     def get_queryset(self):
+        self.search_form = RoadmapSearchForm(self.request.GET or None)
+        filters = (
+            self.search_form.cleaned_data
+            if self.search_form.is_valid()
+            else {}
+        )
+
         queryset = super().get_queryset()
 
-        search = self.request.GET.get("q", "").strip()
-        difficulty = self.request.GET.get("difficulty", "")
-        sort = self.request.GET.get("sort", "title")
+        search = filters.get("q")
+        difficulty = filters.get("difficulty")
+        sort = filters.get("sort") or "title"
+        self.filters_active = bool(search or difficulty)
 
         if search:
             queryset = queryset.filter(
@@ -40,7 +48,7 @@ class RoadmapListView(ListView):
                 | Q(description__icontains=search)
             )
 
-        if difficulty in Roadmap.Difficulty.values:
+        if difficulty:
             queryset = queryset.filter(difficulty=difficulty)
 
         ordering_options = {
@@ -48,22 +56,13 @@ class RoadmapListView(ListView):
             "newest": ("-created_at", "-pk"),
             "oldest": ("created_at", "pk"),
         }
-        ordering = ordering_options.get(
-            sort,
-            ordering_options["title"],
-        )
-
-        return queryset.order_by(*ordering)
+        return queryset.order_by(*ordering_options[sort])
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
 
-        context["search_query"] = self.request.GET.get("q", "").strip()
-        context["selected_difficulty"] = self.request.GET.get(
-            "difficulty", ""
-        )
-        context["selected_sort"] = self.request.GET.get("sort", "title")
-        context["difficulty_choices"] = Roadmap.Difficulty.choices
+        context["form"] = self.search_form
+        context["filters_active"] = self.filters_active
 
         return context
 

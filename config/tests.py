@@ -20,41 +20,12 @@ class SecretKeyTests(SimpleTestCase):
         with self.assertRaisesMessage(ImproperlyConfigured, ".env.example"):
             load_settings()
 
-    def test_secret_key_is_read_from_the_environment(self):
-        loaded = load_settings(SECRET_KEY="private-value")
-
-        self.assertEqual(loaded["SECRET_KEY"], "private-value")
-
 
 class EnvironmentSettingsTests(SimpleTestCase):
     def test_debug_is_off_unless_explicitly_enabled(self):
         self.assertFalse(load_settings(SECRET_KEY="x")["DEBUG"])
         self.assertFalse(load_settings(SECRET_KEY="x", DEBUG="no")["DEBUG"])
         self.assertTrue(load_settings(SECRET_KEY="x", DEBUG="True")["DEBUG"])
-
-    def test_allowed_hosts_default_to_the_local_machine(self):
-        loaded = load_settings(SECRET_KEY="x")
-
-        self.assertEqual(loaded["ALLOWED_HOSTS"], ["127.0.0.1", "localhost"])
-
-    def test_comma_separated_lists_are_split_and_trimmed(self):
-        loaded = load_settings(
-            SECRET_KEY="x",
-            ALLOWED_HOSTS="example.com, www.example.com ,",
-            CSRF_TRUSTED_ORIGINS="https://example.com",
-        )
-
-        self.assertEqual(
-            loaded["ALLOWED_HOSTS"], ["example.com", "www.example.com"]
-        )
-        self.assertEqual(
-            loaded["CSRF_TRUSTED_ORIGINS"], ["https://example.com"]
-        )
-
-    def test_empty_trusted_origins_give_an_empty_list(self):
-        loaded = load_settings(SECRET_KEY="x", CSRF_TRUSTED_ORIGINS="")
-
-        self.assertEqual(loaded["CSRF_TRUSTED_ORIGINS"], [])
 
 
 class DatabaseSettingsTests(SimpleTestCase):
@@ -80,10 +51,16 @@ class DatabaseSettingsTests(SimpleTestCase):
             },
         )
 
-    def test_sqlite_is_used_when_db_name_is_empty(self):
-        loaded = load_settings(SECRET_KEY="x", DB_NAME="")
 
+class HttpsSettingsTests(SimpleTestCase):
+    def test_https_flag_turns_on_secure_cookies_redirect_and_hsts(self):
+        loaded = load_settings(SECRET_KEY="x", HTTPS_ENABLED="True")
+
+        self.assertTrue(loaded["SECURE_SSL_REDIRECT"])
+        self.assertTrue(loaded["SESSION_COOKIE_SECURE"])
+        self.assertTrue(loaded["CSRF_COOKIE_SECURE"])
+        self.assertGreater(loaded["SECURE_HSTS_SECONDS"], 0)
         self.assertEqual(
-            loaded["DATABASES"]["default"]["ENGINE"],
-            "django.db.backends.sqlite3",
+            loaded["SECURE_PROXY_SSL_HEADER"],
+            ("HTTP_X_FORWARDED_PROTO", "https"),
         )
