@@ -3,6 +3,7 @@ from django.urls import reverse
 
 from accounts.models import User
 
+from .forms import ResourceForm
 from .models import Resource
 
 PASSWORD = "Str0ng-Test-Passw0rd"
@@ -57,3 +58,47 @@ class ResourceOwnershipTests(TestCase):
         self.assertEqual(self.client.post(edit_url, self.data).status_code, 302)
         self.resource.refresh_from_db()
         self.assertEqual(self.resource.title, "Changed docs")
+
+
+class ResourceFormTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.resource = Resource.objects.create(
+            title="Django docs",
+            url="https://docs.djangoproject.com/en/",
+        )
+
+    def build_data(self, **overrides):
+        data = {
+            "title": "Another title",
+            "url": "https://example.com/",
+            "resource_type": Resource.ResourceType.ARTICLE,
+        }
+        data.update(overrides)
+
+        return data
+
+    def test_a_url_that_already_exists_is_rejected(self):
+        form = ResourceForm(
+            data=self.build_data(url="https://DOCS.djangoproject.com/en")
+        )
+
+        self.assertFalse(form.is_valid())
+        self.assertEqual(
+            form.errors["url"],
+            ["A resource with this web address already exists."],
+        )
+
+    def test_a_resource_can_keep_its_own_url_when_edited(self):
+        form = ResourceForm(
+            data=self.build_data(url=self.resource.url),
+            instance=self.resource,
+        )
+
+        self.assertTrue(form.is_valid(), form.errors)
+
+    def test_extra_spaces_in_the_title_are_collapsed(self):
+        form = ResourceForm(data=self.build_data(title="  Great    guide  "))
+
+        self.assertTrue(form.is_valid(), form.errors)
+        self.assertEqual(form.cleaned_data["title"], "Great guide")

@@ -1,4 +1,5 @@
 from django import forms
+from django.db.models import Q
 
 from .models import Resource
 
@@ -61,12 +62,27 @@ class ResourceForm(forms.ModelForm):
             },
         }
 
+    def clean_title(self):
+        title = self.cleaned_data["title"]
+
+        return " ".join(title.split())
+
     def clean_url(self):
         url = self.cleaned_data["url"]
 
         if not url.lower().startswith(("https://", "http://")):
             raise forms.ValidationError(
                 "Use a web address starting with https:// or http://."
+            )
+
+        bare_url = url.rstrip("/")
+        duplicates = Resource.objects.filter(
+            Q(url__iexact=bare_url) | Q(url__iexact=f"{bare_url}/")
+        ).exclude(pk=self.instance.pk)
+
+        if duplicates.exists():
+            raise forms.ValidationError(
+                "A resource with this web address already exists."
             )
 
         return url

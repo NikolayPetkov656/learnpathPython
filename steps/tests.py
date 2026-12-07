@@ -4,6 +4,7 @@ from django.urls import reverse
 from accounts.models import User
 from roadmaps.models import Roadmap
 
+from .forms import StepForm
 from .models import Step
 
 PASSWORD = "Str0ng-Test-Passw0rd"
@@ -66,3 +67,22 @@ class StepOwnershipTests(TestCase):
         self.assertEqual(self.client.get(edit_url).status_code, 403)
         self.assertEqual(self.client.post(delete_url).status_code, 403)
         self.assertTrue(Step.objects.filter(pk=self.step.pk).exists())
+
+
+class StepFormTests(TestCase):
+    def test_extra_spaces_in_the_title_are_collapsed(self):
+        roadmap = Roadmap.objects.create(
+            title="Django Basics",
+            description="Learn the Django fundamentals.",
+        )
+        form = StepForm(
+            data={
+                "roadmap": roadmap.pk,
+                "title": "  Learn    Django   models ",
+                "description": "Read about Django models.",
+                "position": 1,
+            }
+        )
+
+        self.assertTrue(form.is_valid(), form.errors)
+        self.assertEqual(form.cleaned_data["title"], "Learn Django models")

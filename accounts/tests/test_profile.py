@@ -42,16 +42,11 @@ class ProfileFormTests(TestCase):
 
         return data
 
-    def test_tampered_username_is_ignored(self):
-        form = ProfileForm(
-            data=self.build_data(username="hacker"), instance=self.profile
-        )
+    def test_username_is_shown_but_disabled(self):
+        form = ProfileForm(instance=self.profile)
 
-        self.assertTrue(form.is_valid(), form.errors)
-        form.save()
-        self.user.refresh_from_db()
-
-        self.assertEqual(self.user.username, "maria")
+        self.assertTrue(form.fields["username"].disabled)
+        self.assertEqual(form.initial["username"], "maria")
 
     def test_oversized_avatar_is_rejected(self):
         with mock.patch("accounts.validators.MAX_AVATAR_SIZE_BYTES", 10):

@@ -101,3 +101,8 @@ class StepForm(forms.ModelForm):
             self.fields["roadmap"].queryset = Roadmap.objects.filter(
                 owner=user
             )
+
+    def clean_title(self):
+        title = self.cleaned_data["title"]
+
+        return " ".join(title.split())
